@@ -167,7 +167,8 @@ def logout():
 @con_sesion
 def catalogo():
     """Qué procesos hay, con sus reglas: el front no duplica esas condiciones."""
-    return jsonify(procesos=procesos.catalogo_publico(g.usuario["rol"] == "admin"))
+    return jsonify(procesos=procesos.catalogo_publico(g.usuario["rol"] == "admin"),
+                   pantalla_remota=bool(os.environ.get("PANTALLA_REMOTA")))
 
 
 @api.post("/procesos/vista-previa")

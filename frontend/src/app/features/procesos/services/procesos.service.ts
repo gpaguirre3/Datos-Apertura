@@ -10,8 +10,8 @@ export class ProcesosService {
   private readonly http = inject(HttpClient);
   private readonly url = environment.apiUrl;
 
-  catalogo(): Observable<{ procesos: Proceso[] }> {
-    return this.http.get<{ procesos: Proceso[] }>(`${this.url}/catalogo`);
+  catalogo(): Observable<{ procesos: Proceso[]; pantalla_remota?: boolean }> {
+    return this.http.get<{ procesos: Proceso[]; pantalla_remota?: boolean }>(`${this.url}/catalogo`);
   }
 
   lanzar(datos: {

@@ -32,6 +32,7 @@ export class Procesos {
 
   private readonly todos = signal<Proceso[]>([]);
   readonly cargandoCatalogo = signal(true);
+  readonly pantallaRemota = signal(false);
   readonly procesos = computed(() => this.todos().filter((p) => p.pagina === this.pagina()));
 
   readonly elegido = signal<Proceso | null>(null);
@@ -71,6 +72,7 @@ export class Procesos {
       .subscribe({
         next: (r) => {
           this.todos.set(r.procesos);
+          this.pantallaRemota.set(!!r.pantalla_remota);
           this.cargandoCatalogo.set(false);
         },
         error: (e) => {

@@ -15,6 +15,7 @@ const PANTALLA_REMOTA = '/Apertura/pantalla/vnc.html?autoconnect=1&resize=scale&
 export class TablaAvance {
   readonly filas = input.required<FilaAvance[]>();
   readonly terminado = input(false);
+  readonly pantallaRemota = input(false);
   readonly filtro = signal<Filtro>('todos');
 
   private pantalla: Window | null = null;

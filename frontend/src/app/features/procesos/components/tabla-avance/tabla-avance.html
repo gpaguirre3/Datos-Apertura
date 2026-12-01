@@ -1,9 +1,17 @@
 @if (hayCaptcha()) {
   <div class="aviso-captcha">
-    <span>Hay una consulta esperando que marques un captcha.</span>
-    <button type="button" class="aviso-captcha__enlace" (click)="abrirPantalla()">
-      Abrir pantalla remota
-    </button>
+    @if (pantallaRemota()) {
+      <span>Hay una consulta esperando que marques un captcha.</span>
+      <button type="button" class="aviso-captcha__enlace" (click)="abrirPantalla()">
+        Abrir pantalla remota
+      </button>
+    } @else {
+      <span>
+        Hay una consulta esperando que marques un captcha en la
+        <strong>ventana del navegador que se abrió en tu equipo</strong>. Si no la ves, búscala en
+        la barra de tareas: Windows a veces la deja detrás.
+      </span>
+    }
   </div>
 }
 
