@@ -4,7 +4,7 @@ export interface Proceso {
   nombre: string;
   detalle: string;
   pagina: 'aperturas' | 'obtener-datos';
-  extension: '.xlsx' | '.zip';
+  extension: '.xlsx' | '.zip' | '.pdf';
   segundo_archivo?: boolean;
   requiere_mina?: boolean;
   disponible: boolean;

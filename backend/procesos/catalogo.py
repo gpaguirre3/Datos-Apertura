@@ -19,6 +19,7 @@ from descargas import descargar_mina_familia as mina_familia
 from descargas import descargar_mina_nombres as mina_nombres
 from descargas import descargar_supa as supa
 from descargas import portada
+from documentos import dividir_juicios
 from documentos import montos_letras as montos
 from documentos import primera_hoja
 from documentos import unir_cedula
@@ -96,6 +97,9 @@ CATALOGO = [
     {"clave": "primera_hoja", "nombre": "Primera hoja", "solo_admin": True,
      "detalle": "Optener primera hoja de un pdf",
      "pagina": "obtener-datos", "extension": ".zip"},
+    {"clave": "dividir_juicios", "nombre": "Separar por juicio",
+     "detalle": "PDF de 2 en 2 hojas, con el n.º de juicio",
+     "pagina": "obtener-datos", "extension": ".pdf"},
     {"clave": "unir_cedula", "nombre": "Apertaras con Dato Seguro",
      "detalle": "Consolidado + Dato Seguro",
      "pagina": "obtener-datos", "extension": ".zip", "segundo_archivo": True,
@@ -106,7 +110,8 @@ CATALOGO = [
 MODULOS = {"isspol": isspol, "issfa": issfa, "mina_nombres": mina_nombres,
            "mina_familia": mina_familia, "montos": montos, "supa": supa,
            "portada": portada, "consolidado": consolidado, "unir_pdf": unir_pdf,
-           "unir_cedula": unir_cedula, "primera_hoja": primera_hoja}
+           "unir_cedula": unir_cedula, "primera_hoja": primera_hoja,
+           "dividir_juicios": dividir_juicios}
 
 NOMBRES = {MODULOS[c["clave"]]: c["nombre"] for c in CATALOGO}
 
@@ -145,7 +150,8 @@ def _leer_cedulas(sitio, contenido, archivo2):
         return isspol.leer_cedulas(io.BytesIO(contenido), unicas=False)
     lector = {issfa: issfa.leer_personas, consolidado: issfa.leer_personas,
               montos: montos.leer_montos, unir_pdf: unir_pdf.leer_zip,
-              primera_hoja: unir_pdf.leer_zip}.get(sitio, isspol.leer_cedulas)
+              primera_hoja: unir_pdf.leer_zip,
+              dividir_juicios: dividir_juicios.leer_partes}.get(sitio, isspol.leer_cedulas)
     return lector(io.BytesIO(contenido))
 
 # Títulos de la vista previa, según lo que devuelve cada lector.
@@ -155,6 +161,7 @@ COLUMNAS = {
     "montos": ["Fila del Excel", "Monto"],
     "unir_pdf": ["Archivo dentro del ZIP"],
     "primera_hoja": ["Archivo dentro del ZIP"],
+    "dividir_juicios": ["Parte", "Hojas", "N.º de juicio"],
     "unir_cedula": ["Cédula", "PDF del consolidado", "PDF de documentos"],
 }
 MUESTRA = 100 
@@ -269,13 +276,13 @@ def lanzar(clave, archivo, *, archivo2=None, orden="consolidado", usuario=None, 
                               "nombre": ficha["nombre"], "fecha": datetime.now(ECUADOR),
                               "terminado": None, "usuario": usuario}
 
-    def avanzar(cedula, est, detalle, clave_fila=None):
+    def avanzar(cedula, est, detalle, clave=None):
         with _candado:
-            estado["filas"][clave_fila or cedula] = [cedula, est, detalle]
+            estado["filas"][clave or cedula] = [cedula, est, detalle]
 
     def correr():
         try:
-            extra = {"contenido": contenido, "nombre_excel": nombre_excel} if sitio in (mina_nombres, montos) else {}
+            extra = {"contenido": contenido, "nombre_excel": nombre_excel} if sitio in (mina_nombres, montos, dividir_juicios) else {}
             if sitio is unir_cedula:
                 extra["documento_primero"] = orden == "documento"
             sitio.procesar(cedulas, BASE / tid, al_avanzar=avanzar, cancelado=cancelar.is_set, **extra)

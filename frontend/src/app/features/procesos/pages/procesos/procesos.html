@@ -25,7 +25,9 @@
         [archivo]="archivo()"
         [ayuda]="proceso.extension === '.xlsx'
           ? 'Excel con una columna de cédulas'
-          : 'ZIP con los PDF'"
+          : proceso.extension === '.pdf'
+            ? 'Un PDF: se separa de 2 en 2 hojas'
+            : 'ZIP con los PDF'"
         (elegido)="archivoElegido($event)" />
 
       @if (proceso.segundo_archivo) {
