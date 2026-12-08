@@ -53,3 +53,13 @@ volumes:
   caddy_config:
   secretos:
   perfil_judicial:
+
+networks:
+  default:
+    # Con IPv6 el navegador de Procesos judiciales sale con la dirección propia del servidor.
+    # Por IPv4 sale por una IP pública compartida con otros clientes del proveedor, que Google
+    # puede tener marcada: entonces el captcha rechaza hasta las respuestas correctas.
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: fd0a:9e7d:da7a::/64
