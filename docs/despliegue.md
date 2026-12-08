@@ -132,6 +132,42 @@ a las direcciones de Docker y cerrar el puerto:
 RENAME USER 'sacardatos'@'%' TO 'sacardatos'@'172.%';
 ```
 
+## Si el captcha rechaza respuestas correctas solo en el servidor
+
+Fue lo que pasó en el primer despliegue: en un PC funcionaba y en el servidor Google
+rechazaba hasta las respuestas correctas, incluso para entrar en google.com.
+
+**La causa era la dirección de salida.** Docker, por defecto, no da IPv6 a los
+contenedores, así que el navegador salía por la IPv4 pública, que el proveedor
+comparte entre muchos clientes y que Google tenía marcada. El PC, en cambio, navegaba
+por IPv6, con una dirección propia.
+
+Por eso el `docker-compose.yml` activa IPv6 en la red de los contenedores. Para
+comprobar por dónde sale el navegador del robot:
+
+```bash
+docker compose exec backend python3 -c "
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b = p.chromium.launch(); pg = b.new_page()
+    pg.goto('https://ifconfig.me/ip'); print(pg.inner_text('body').strip())
+    b.close()
+"
+```
+
+Tiene que salir una dirección IPv6 del servidor, no la IPv4. Si sale la IPv4:
+
+- la red no se recreó: `docker compose down` y `docker compose up -d`;
+- Docker es anterior a la 27, que no traduce IPv6 hacia fuera por defecto;
+- el servidor no tiene IPv6: compruébalo con `curl -6 https://ifconfig.me`.
+
+Ojo: comprobarlo con Python en vez de con el navegador da IPv4 aunque todo esté bien.
+Con la dirección interna privada del contenedor, el sistema prefiere IPv4, pero
+Chromium decide por su cuenta y usa IPv6.
+
+**Para no estropear la dirección:** evita lotes enormes de Procesos judiciales seguidos.
+Si Google marca también la IPv6 del servidor, volverá a pasar lo mismo.
+
 ## Operación diaria
 
 ```bash
