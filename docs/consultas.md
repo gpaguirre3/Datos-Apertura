@@ -96,6 +96,12 @@ Es el único que exige una persona. Por eso:
   Procesos judiciales coinciden, la segunda usa un perfil temporal, porque Chromium
   no deja abrir el mismo perfil dos veces.
 
+- Se presenta con el **idioma y la hora reales** de Ecuador (`JUDICIAL_IDIOMA`, por
+  omisión `es-EC`, y `JUDICIAL_ZONA_HORARIA`, por omisión `America/Guayaquil`). En
+  Docker el sistema viene en inglés y en hora UTC, y un navegador así saliendo por una
+  IP ecuatoriana es de lo que más desconfía reCAPTCHA: fue la diferencia entre que el
+  captcha funcionara en un PC y fallara en el servidor.
+
 ### Si el captcha rechaza respuestas correctas
 
 reCAPTCHA no puntúa solo los clics: puntúa el navegador entero. Si lo considera

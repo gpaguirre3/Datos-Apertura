@@ -17,6 +17,10 @@ ESPERA_CAPTCHA = 180  # segundos para que la persona marque el captcha
 PAUSA_ENTRE_CONSULTAS = int(os.environ.get("JUDICIAL_PAUSA", "15"))
 # Perfil que sobrevive entre ejecuciones: con cookies e historial, reCAPTCHA se fía más
 PERFIL = Path(os.environ.get("JUDICIAL_PERFIL") or Path(__file__).resolve().parents[1] / ".perfil_judicial")
+# Idioma y hora reales del lugar desde donde se consulta. En Docker el sistema viene en inglés y en
+# hora UTC: un navegador así, saliendo por una IP de Ecuador, es justo lo que reCAPTCHA castiga.
+IDIOMA = os.environ.get("JUDICIAL_IDIOMA", "es-EC")
+ZONA_HORARIA = os.environ.get("JUDICIAL_ZONA_HORARIA", "America/Guayaquil")
 
 ESTADO_JS = """([sinResultados, captchaPosible]) => {
   const texto = document.body.innerText;
@@ -115,16 +119,17 @@ def hay_pantalla():
 
 def abrir_navegador(pw):
     """Navegador con el perfil persistente. Si otra consulta lo está usando, uno temporal."""
-    opciones = dict(headless=False, proxy=leer_proxy(), no_viewport=True,
-                    args=["--window-position=0,0", "--start-maximized"])
+    args = ["--window-position=0,0", "--start-maximized", f"--lang={IDIOMA}"]
+    entorno = dict(no_viewport=True, locale=IDIOMA, timezone_id=ZONA_HORARIA)
+    opciones = dict(headless=False, proxy=leer_proxy(), args=args, **entorno)
     try:
         PERFIL.mkdir(parents=True, exist_ok=True)
         return pw.chromium.launch_persistent_context(str(PERFIL), **opciones)
     except Exception as e:
         # Chromium bloquea el perfil mientras está abierto: dos consultas a la vez no pueden compartirlo
         print(f"Perfil persistente no disponible ({str(e).splitlines()[0]}); se usa uno temporal")
-        navegador = pw.chromium.launch(headless=False, proxy=leer_proxy(), args=opciones["args"])
-        return navegador.new_context(no_viewport=True)
+        navegador = pw.chromium.launch(headless=False, proxy=leer_proxy(), args=args)
+        return navegador.new_context(**entorno)
 
 
 def procesar(cedulas, salida, visible=True, espera=60, al_avanzar=None, cancelado=None):
