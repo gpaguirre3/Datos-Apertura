@@ -95,7 +95,7 @@ atómico, así que se pueden leer en caliente sin riesgo de verlos a medio escri
 La aplicación maneja cédulas y nombres de personas reales, y los PDF que genera
 contienen información sensible de terceros.
 
-Los trabajos se borran del disco a las 2 horas y el ZIP se elimina al descargarse,
-una sola vez. Aun así, `storage/temp/` contiene datos personales mientras los
+Los trabajos se borran del disco a las 2 horas, y cada ZIP de descarga se elimina en
+cuanto termina de enviarse. Aun así, `storage/temp/` contiene datos personales mientras los
 trabajos están vivos: debe tratarse con el mismo cuidado que la base, y los
 respaldos de `backups/` no deberían salir del servidor sin cifrar.

@@ -287,9 +287,11 @@ def lanzar(clave, archivo, *, archivo2=None, orden="consolidado", usuario=None, 
                 extra["documento_primero"] = orden == "documento"
             sitio.procesar(cedulas, BASE / tid, al_avanzar=avanzar, cancelado=cancelar.is_set, **extra)
             if sitio in (mina, consolidado, portada):
-                carpeta_mina = BASE / tid if sitio is mina else consolidado.carpeta(BASE / tid, "Mina")
-                edades = mina.leer_csv(carpeta_mina / "edades.csv", "edad")
+                archivo_edades = BASE / tid / "edades.csv"
+                edades = mina.leer_csv(archivo_edades, "edad")
                 mina.excel_con_edades(contenido, edades, BASE / tid / f"{nombre_excel}_con_edad.xlsx")
+                if sitio is not mina:
+                    archivo_edades.unlink(missing_ok=True)  # ya está en el Excel: no hace falta en la entrega
         except Exception as e:
             with _candado:
                 estado["filas"]["-"] = ["-", "ERROR", str(e)]
@@ -337,7 +339,8 @@ def comprimir(tid, borrar=False):
     if not re.fullmatch(r"[0-9a-f]{12}", tid) or not carpeta.is_dir():
         return None
     nombre = nombre_zip(tid, carpeta)
-    destino = BASE / f"entrega_{tid}.zip"
+    # Un archivo por descarga: dos descargas a la vez del mismo trabajo no se pisan
+    destino = BASE / f"entrega_{tid}_{uuid.uuid4().hex[:8]}.zip"
     with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as z:
         for f in carpeta.rglob("*"):
             if f.is_file():

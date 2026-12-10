@@ -109,7 +109,8 @@ Pide la cancelación. Se atiende al terminar la cédula en curso, no de inmediat
 
 ### `GET /procesos/<id>/zip`
 
-Devuelve el ZIP y **borra el trabajo**: solo se puede descargar una vez.
+Devuelve el ZIP. Se puede descargar las veces que haga falta mientras el trabajo no
+caduque, a las 2 horas de terminar.
 
 ## Administración
 

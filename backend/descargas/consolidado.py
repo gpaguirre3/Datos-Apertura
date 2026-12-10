@@ -144,6 +144,10 @@ def procesar(personas, salida, al_avanzar=None, cancelado=None, consultas=CONSUL
             log.writerow([cedula, *finales[cedula], *partes])
 
     unir_todos(cedulas, salida, salida / nombre_todos)
+    # Las edades que saca Mina hacen falta después para el Excel: se rescatan antes de borrar partes
+    edades = carpeta(salida, "Mina") / "edades.csv"
+    if edades.exists():
+        shutil.move(str(edades), salida / "edades.csv")
     shutil.rmtree(salida / "partes", ignore_errors=True)
     empaquetar(cedulas, salida)
     return salida / "resultado.csv"

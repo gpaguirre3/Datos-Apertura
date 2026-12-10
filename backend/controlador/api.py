@@ -226,7 +226,8 @@ def cancelar_proceso(tid):
 @api.get("/procesos/<tid>/zip")
 @con_sesion
 def descargar_zip(tid):
-    resultado = procesos.comprimir(tid, borrar=True)
+    # No se borra al descargar: se puede repetir hasta que el trabajo caduque (VIDA_TRABAJO)
+    resultado = procesos.comprimir(tid)
     if resultado is None:
         return jsonify(error="Ese trabajo no dejó archivos."), 404
     ruta, nombre = resultado
