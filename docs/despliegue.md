@@ -20,10 +20,46 @@ nano config/produccion.env          # dominio, contraseñas y credenciales de Mi
 El dominio debe apuntar ya al servidor y los puertos 80 y 443 estar libres: Caddy
 saca el certificado solo en el primer arranque.
 
-**Solo en red interna**, sin dominio público, se pone la IP con prefijo:
-`DOMINIO=http://192.168.1.50`. Caddy sirve en claro por el puerto 80 y no intenta
-sacar certificado. La app detecta que no hay HTTPS y ajusta la cookie de sesión,
-así que funciona igual; lo que no hay es cifrado dentro de la red.
+**Solo en red interna**, sin dominio público, hay dos formas.
+
+- `DOMINIO=https://192.168.1.50` (recomendada). Caddy crea su propia autoridad
+  de certificación y firma con ella el HTTPS de esa IP. El puerto 80 redirige
+  al 443. Cada PC que use la app tiene que confiar en esa autoridad una vez,
+  como se explica abajo.
+- `DOMINIO=http://192.168.1.50`. Caddy sirve en claro por el puerto 80. Funciona,
+  pero Chrome avisa en **cada descarga** de que el archivo no es seguro y hay que
+  pulsar *Conservar*.
+
+La app detecta si llega por HTTPS o no y ajusta la cookie de sesión sola.
+
+### Instalar el certificado en los PC (HTTPS en red interna)
+
+Con la app ya levantada con `https://`:
+
+```bash
+./scripts/certificado.sh        # deja apertura-ca.crt en la carpeta del proyecto
+```
+
+Se copia ese archivo a cada PC con Windows (WinSCP, una carpeta compartida o un
+USB) y se instala:
+
+- Doble clic en `apertura-ca.crt` → **Instalar certificado** → **Equipo local** →
+  **Colocar todos los certificados en el siguiente almacén** → **Entidades de
+  certificación raíz de confianza** → Finalizar.
+- O, en una consola de administrador: `certutil -addstore -f Root apertura-ca.crt`
+
+Después se cierra Chrome del todo y se vuelve a abrir. Edge usa el mismo almacén;
+Firefox tiene el suyo (Ajustes → Privacidad → Ver certificados → Importar).
+
+El certificado vive en el volumen `caddy_datos`: no lo borres o habrá que repetir
+la instalación en todos los PC. Ese archivo es solo la parte pública de la
+autoridad, pero confiar en él significa confiar en lo que firme este Caddy:
+instálalo solo en equipos de la empresa.
+
+**Si el 443 ya está ocupado** por otra aplicación, se usa otro puerto:
+`DOMINIO=https://192.168.1.50:8443` y en `docker-compose.yml`
+`ports: ["80:80", "8443:8443"]`. Se entra por `https://192.168.1.50:8443/Apertura`
+(el puerto 80 redirige solo).
 
 La primera vez el backend crea las tablas y el usuario `admin` con clave `admin123`.
 **Cámbiala nada más entrar.**
