@@ -22,7 +22,8 @@ saca el certificado solo en el primer arranque.
 
 **Solo en red interna**, sin dominio público, hay dos formas.
 
-- `DOMINIO=https://192.168.1.50` (recomendada). Caddy crea su propia autoridad
+- `DOMINIO=https://192.168.1.50` junto con `IP_HTTPS=192.168.1.50`
+  (recomendada). Caddy crea su propia autoridad
   de certificación y firma con ella el HTTPS de esa IP. El puerto 80 redirige
   al 443. Cada PC que use la app tiene que confiar en esa autoridad una vez,
   como se explica abajo.
@@ -57,7 +58,7 @@ autoridad, pero confiar en él significa confiar en lo que firme este Caddy:
 instálalo solo en equipos de la empresa.
 
 **Si el 443 ya está ocupado** por otra aplicación, se usa otro puerto:
-`DOMINIO=https://192.168.1.50:8443` y en `docker-compose.yml`
+`DOMINIO=https://192.168.1.50:8443` (`IP_HTTPS` sigue sin puerto) y en `docker-compose.yml`
 `ports: ["80:80", "8443:8443"]`. Se entra por `https://192.168.1.50:8443/Apertura`
 (el puerto 80 redirige solo).
 
@@ -235,6 +236,10 @@ tengan el mismo valor en `config/produccion.env`.
 **No deja iniciar sesión aunque la clave sea buena.** Entra siempre por la misma
 dirección que pusiste en `DOMINIO`. Si la app se sirve por HTTPS pero entras por
 `http://`, o al revés, la cookie de sesión no viaja.
+
+**`tlsv1 alert internal error` o ERR_SSL_PROTOCOL_ERROR al entrar por IP.** Falta
+`IP_HTTPS` en `config/produccion.env`, o no coincide con la IP de `DOMINIO`.
+Después de cambiarla: `docker compose up -d --force-recreate caddy`.
 
 **Un robot falla en todas las cédulas.** Normalmente es la página de origen caída
 o bloqueando al servidor. En `storage/temp/` quedan capturas del error.

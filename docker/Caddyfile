@@ -1,3 +1,10 @@
+{
+	# Al entrar por una IP el navegador no dice a qué sitio va (no manda SNI), y
+	# dentro de Docker Caddy solo ve su IP interna: sin esto no encuentra el
+	# certificado y corta la conexión. IP_HTTPS va en config/produccion.env.
+	default_sni {$IP_HTTPS:localhost}
+}
+
 # DOMINIO se define en config/produccion.env
 {$DOMINIO} {
 	encode gzip
